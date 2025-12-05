@@ -1,0 +1,17 @@
+.card-pedido { 
+    transition: transform 0.2s; 
+    border-left: 5px solid #6c757d;
+}
+.card-pedido:hover { 
+    transform: translateY(-3px); 
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+}
+.border-left-success { 
+    border-left-color: #198754 !important; 
+}
+.border-left-warning { 
+    border-left-color: #ffc107 !important; 
+}
+.border-left-danger { 
+    border-left-color: #dc3545 !important; 
+}

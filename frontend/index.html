@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comida Rápida - Menú</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="styles/menu_principal.css">
+</head>
+
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <i class="bi bi-egg-fried"></i> El Bajón
+      </a>
+      
+        <a href="reservas.html" class="btn btn-warning btn-sm me-3 fw-bold text-dark">
+                <i class="bi bi-calendar-check-fill"></i> Reservar Mesa
+        </a>
+        <a href="personalizar.html" class="btn btn-success btn-sm fw-bold text-white">
+            <i class="bi bi-magic"></i> Arma tu Pedido
+        </a>
+      <div class="d-flex align-items-center">
+        <button class="btn btn-light position-relative me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCarrito">
+            <i class="bi bi-cart-fill text-primary"></i>
+            <span id="contadorCarrito" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                0
+            </span>
+        </button>
+
+        <a id="btnLogin" href="login.html" class="btn btn-outline-light me-2 btn-sm">Iniciar Sesión</a>
+        <a id="btnRegistro" href="registro_usuario.html" class="btn btn-outline-light btn-sm">Registrarse</a>
+        <button id="btnLogout" class="btn btn-danger btn-sm d-none">Salir</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="bg-white py-4 shadow-sm mb-4">
+      <div class="container">
+            <p id="saludoUsuario" class="text-muted mb-0">Cargando usuario...</p>
+            <h2 class="fw-bold mb-0">¿Qué se te antoja hoy?</h2>
+      </div>
+  </div>
+
+  <div class="container mb-5">
+    
+    <div class="d-flex categoria-scroll mb-4" id="contenedorCategorias">
+        <button class="cat-btn active" onclick="filtrarPor('todas', this)">Todas</button>
+        </div>
+
+    <div class="row g-4" id="contenedorProductos">
+        <div class="col-12 text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p>Cargando el mejor menú...</p>
+        </div>
+    </div>
+
+  </div>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCarrito">
+    <div class="offcanvas-header bg-primary text-white">
+      <h5 class="offcanvas-title"><i class="bi bi-cart4"></i> Tu Pedido</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+      
+      <div id="listaCarrito" class="flex-grow-1 overflow-auto">
+          <div class="text-center text-muted mt-5">
+              <i class="bi bi-basket display-1"></i>
+              <p class="mt-3">Tu carrito está vacío</p>
+          </div>
+      </div>
+
+      <div class="border-top pt-3 mt-3">
+          <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+              <span>Total:</span>
+              <span id="totalCarrito">$0</span>
+          </div>
+          <button class="btn btn-success w-100 py-2" onclick="procesarCompra()">
+              Ir a Pagar <i class="bi bi-arrow-right"></i>
+          </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalCheckout" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-cash-coin"></i> Finalizar Compra</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                
+                <h6 class="fw-bold mb-3">¿Cómo quieres tu pedido?</h6>
+                <div class="btn-group w-100 mb-4" role="group">
+                    <input type="radio" class="btn-check" name="tipoEntrega" id="optionRetiro" value="Retiro en local" checked onchange="toggleCamposEntrega()">
+                    <label class="btn btn-outline-primary" for="optionRetiro">
+                        <i class="bi bi-shop"></i> Retiro en Local
+                    </label>
+
+                    <input type="radio" class="btn-check" name="tipoEntrega" id="optionDomicilio" value="Domicilio" onchange="toggleCamposEntrega()">
+                    <label class="btn btn-outline-primary" for="optionDomicilio">
+                        <i class="bi bi-bicycle"></i> A Domicilio
+                    </label>
+                </div>
+
+                <form id="formCheckout">
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Nombre Completo</label>
+                        <input type="text" id="chkNombre" class="form-control" required placeholder="Ej: Juan Pérez">
+                    </div>
+                    
+                   <div class="mb-3">
+                        <label class="form-label small fw-bold">Teléfono de Contacto</label>
+                        <input type="tel" id="chkTelefono" class="form-control" 
+                            placeholder="Ej: 912345678" 
+                            maxlength="9" 
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')" 
+                            required>
+                        <div class="form-text" style="font-size: 0.75rem;">Ingresa los 9 dígitos (Sin +56)</div>
+                    </div>
+                    <div id="camposDomicilio" style="display:none;">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Dirección de Entrega</label>
+                            <input type="text" id="chkDireccion" class="form-control" placeholder="Calle, Número, Comuna">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">¿Cuándo lo necesitas?</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="tipoTiempo" id="optAhora" value="ahora" checked onchange="toggleProgramacion()">
+                            <label class="btn btn-outline-secondary" for="optAhora">Ahora (Lo antes posible)</label>
+
+                            <input type="radio" class="btn-check" name="tipoTiempo" id="optProgramar" value="programar" onchange="toggleProgramacion()">
+                            <label class="btn btn-outline-secondary" for="optProgramar">Programar (Reservar)</label>
+                        </div>
+                    </div>
+
+                    <div id="divProgramacion" class="card card-body bg-light mb-3 border-0" style="display:none;">
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="small fw-bold">Fecha</label>
+                                <input type="date" id="chkFecha" class="form-control">
+                            </div>
+                            <div class="col-6">
+                                <label class="small fw-bold">Hora</label>
+                                <input type="time" id="chkHora" class="form-control">
+                            </div>
+                        </div>
+                        <small class="text-muted mt-1" style="font-size: 0.75rem;">* Reservas requieren pago Webpay.</small>
+                    </div>
+
+                    <div class="alert alert-light border mt-3">
+                        <div class="d-flex justify-content-between fw-bold">
+                            <span>Total a Pagar:</span>
+                            <span id="chkTotalPago">$0</span>
+                        </div>
+
+                        <p id="msgDelivery" class="text-danger text-end fw-bold mt-1 mb-0" style="display:none; font-size: 0.85rem;">
+                        * Costo adicional por delivery ($1.500)</p>
+                    </div>
+
+                   <div class="mb-3">
+                      <label class="form-label small fw-bold">Método de Pago</label>
+                      <select id="chkMetodoPago" class="form-select">
+                          <option value="Webpay">WebPay (Pagar ahora online)</option>
+                          
+                          <option value="Efectivo">Efectivo (Pagar al recibir)</option>
+                          <option value="Debito/Credito">Redcompra / Tarjeta (Pagar al recibir)</option>
+                      </select>
+                  </div>
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success fw-bold" onclick="confirmarPedido()">
+                    Confirmar Pedido <i class="bi bi-check-circle"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="widgetPedido" class="card shadow-lg border-0 position-fixed bottom-0 end-0 m-3" style="display:none; z-index: 9999; width: 320px;">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <span class="small fw-bold"><i class="bi bi-cart-check"></i> Pedido #<span id="wpId"></span></span>
+        </div>
+    
+    <div class="card-body text-center">
+        <div id="bloqueConfirmacion">
+            <h5 class="fw-bold text-dark mb-2">¡Casi listo!</h5>
+            <p class="small text-muted mb-3">
+                Tu pedido fue creado. Confírmalo para enviarlo a cocina.
+            </p>
+            
+            <div class="d-grid gap-2">
+                <button class="btn btn-success fw-bold" onclick="confirmarPedidoUsuario()">
+                    <i class="bi bi-send-check"></i> ENVIAR A COCINA
+                </button>
+                <button class="btn btn-outline-danger btn-sm" onclick="cancelarPedidoActivo()">
+                    <i class="bi bi-trash"></i> Cancelar
+                </button>
+            </div>
+        </div>
+
+        <div id="bloqueSeguimiento" style="display:none;">
+            <div class="spinner-border text-primary mb-2" role="status" id="spinnerWidget"></div>
+            <h5 class="fw-bold" id="txtEstadoWidget">Enviado</h5>
+            <p class="small text-muted" id="txtDetalleWidget">Esperando respuesta del local...</p>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalWebpay" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #ff4d4d; color: white;">
+                <h5 class="modal-title"><i class="bi bi-credit-card-2-front"></i> Webpay Plus</h5>
+                </div>
+            <div class="modal-body p-4">
+                
+                <div class="text-center mb-4">
+                    <img src="img/logo-web-pay-plus.png" alt="Webpay" width="200" class="mb-3">
+                    <p class="text-muted mt-2">Estás pagando en: <strong>El Bajón</strong></p>
+                    <h3 class="fw-bold" id="wpMontoDisplay">$0</h3>
+                </div>
+
+                <form id="formTarjeta">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Número de Tarjeta</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-credit-card"></i></span>
+                            <input type="text" id="cardNum" class="form-control" placeholder="0000 0000 0000 0000" maxlength="19">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-bold">Vencimiento</label>
+                            <input type="text" id="cardExp" class="form-control" placeholder="MM/AA" maxlength="5">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-bold">CVV</label>
+                            <input type="password" id="cardCvv" class="form-control" placeholder="123" maxlength="3">
+                        </div>
+                    </div>
+                </form>
+
+                <div id="wpLoading" class="text-center mt-3" style="display:none;">
+                    <div class="spinner-border text-danger" role="status"></div>
+                    <p class="small text-muted mt-2">Conectando con su banco...</p>
+                </div>
+
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-outline-secondary" onclick="cancelarPagoWebpay()">Anular Pago</button>
+                <button type="button" class="btn btn-danger px-4" onclick="procesarPagoFicticio()">Pagar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="widgetPedido" class="card shadow-lg border-0 position-fixed bottom-0 end-0 m-3" style="display:none; z-index: 9999; width: 320px;">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <span class="small fw-bold"><i class="bi bi-cart-check"></i> Pedido #<span id="wpId"></span></span>
+        </div>
+    
+    <div class="card-body text-center">
+        
+        <div id="bloqueConfirmacion">
+            <h5 class="fw-bold text-dark mb-2">¡Casi listo!</h5>
+            <p class="small text-muted mb-3">
+                Confirma para enviar tu pedido a la cocina.
+            </p>
+            
+            <div class="d-grid gap-2">
+                <button class="btn btn-success fw-bold" onclick="confirmarPedidoUsuario()">
+                    <i class="bi bi-send-check"></i> ENVIAR A COCINA
+                </button>
+                
+                <button class="btn btn-outline-danger btn-sm" onclick="cancelarPedidoActivo()">
+                    <i class="bi bi-trash"></i> Cancelar
+                </button>
+            </div>
+        </div>
+
+        <div id="bloqueSeguimiento" style="display:none;">
+            <div class="spinner-border text-primary mb-2" role="status" id="spinnerWidget"></div>
+            <h5 class="fw-bold" id="txtEstadoWidget">Enviado</h5>
+            <p class="small text-muted" id="txtDetalleWidget">Esperando respuesta del local...</p>
+            
+            <button id="btnCerrarWidget" class="btn btn-sm btn-link text-muted" style="display:none" onclick="ocultarWidget()">Cerrar</button>
+        </div>
+
+    </div>
+</div>
+
+  <footer class="bg-dark text-white text-center py-3 mt-auto">
+    <p class="mb-0 small">2025 El Bajón — Todos los derechos reservados</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="functions/sesion.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="functions/boleta_generator.js"></script>
+  <script src="functions/menu_principal.js"></script>
+
+</body>
+</html>

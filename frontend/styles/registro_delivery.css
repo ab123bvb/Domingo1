@@ -1,0 +1,115 @@
+/* === Fondo general === */
+body {
+  background: linear-gradient(135deg, #198754, #63e6be);
+  background-attachment: fixed;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  margin: 0;
+  padding: 2rem;
+}
+
+/* === Contenedor principal (padding inferior reducido) === */
+.container {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 2.2rem 3rem 1.6rem; /* top right/left bottom  ⬅️ antes: 3rem 3.5rem */
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  max-width: 700px;
+  transition: all 0.3s ease-in-out;
+}
+
+.container:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+/* === Encabezado === */
+h1 {
+  text-align: center;
+  margin-bottom: 1.6rem; /* un poco menos para compactar */
+  font-weight: 700;
+  font-size: 2rem;
+  color: #198754;
+}
+h1::after {
+  content: "";
+  display: block;
+  width: 70px;
+  height: 4px;
+  background: #198754;
+  margin: 10px auto 0;
+  border-radius: 2px;
+}
+
+/* === Campos === */
+label {
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.4rem;
+}
+
+input.form-control,
+select.form-select {
+  border-radius: 12px;
+  border: 1px solid #ced4da;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+input.form-control:focus,
+select.form-select:focus {
+  border-color: #198754;
+  box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.3);
+  outline: none;
+}
+
+/* === Botón principal === */
+button.btn-primary {
+  width: 100%;
+  margin-top: 1.1rem;       /*⬇️ menos separación */
+  padding: 0.9rem;
+  font-weight: 600;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  background: linear-gradient(90deg, #198754, #63e6be);
+  border: none;
+  color: #fff;
+  transition: all 0.3s ease;
+}
+button.btn-primary:hover {
+  background: linear-gradient(90deg, #157347, #38c98d);
+  box-shadow: 0 5px 15px rgba(25, 135, 84, 0.3);
+  transform: scale(1.02);
+}
+
+/* === Enlace “Volver al panel” (menos espacio y hover corregido) === */
+.text-center.mt-3 { margin-top: 0.6rem !important; } /*⬇️*/
+
+a.text-secondary {
+  display: inline-block;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: #6c757d !important;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+a.text-secondary:hover {
+  color: #198754 !important;
+  transform: translateY(-1px);
+  text-decoration: underline;
+}
+
+/* === Responsividad === */
+@media (max-width: 768px) {
+  .container { max-width: 95%; padding: 2rem 1.6rem 1.2rem; } /*⬇️ también en mobile */
+  h1 { font-size: 1.8rem; }
+}
+@media (max-width: 480px) {
+  body { padding: 1rem; }
+  .container { padding: 1.6rem 1.2rem 1rem; border-radius: 15px; } /*⬇️*/
+  h1 { font-size: 1.5rem; }
+  button.btn-primary { font-size: 0.95rem; }
+}

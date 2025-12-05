@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Comidas</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        .card-hover:hover { transform: scale(1.02); transition: 0.2s; cursor: pointer;}
+        .dataTables_filter, .dt-buttons { display: none !important; }
+    </style>
+</head>
+
+<body class="bg-light">
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="panel_administracion.html" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver al Panel Admin
+        </a>
+        <span class="text-muted small">Gestión de Menú</span>
+    </div>
+
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+            <button class="nav-link active" id="tab-crud" data-bs-toggle="tab" data-bs-target="#panel-crud">
+                <i class="bi bi-pencil-square me-1"></i> CRUD de Comidas
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="tab-listado" data-bs-toggle="tab" data-bs-target="#panel-listado">
+                <i class="bi bi-list-ul me-1"></i> Listado Avanzado
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <div class="tab-pane fade show active" id="panel-crud">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0"><i class="bi bi-egg-fried me-2"></i> <span id="titulo-form">Registrar Comida</span></h4>
+                </div>
+                <div class="card-body">
+                    <form id="formComida" enctype="multipart/form-data">
+                        <input type="hidden" id="id_comida">
+                        <input type="hidden" id="ruta_actual">
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Local</label>
+                                <select id="id_local" class="form-select" required></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Categoría</label>
+                                <select id="id_categoria" class="form-select" required></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Nombre</label>
+                                <input type="text" id="nombre" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Descripción</label>
+                            <textarea id="descripcion" class="form-control" rows="3" required></textarea>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Precio de venta</label>
+                                <input type="number" id="precio_venta" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Imagen</label>
+                                <input type="file" id="imagen" class="form-control" accept="image/*">
+                                <img id="previewImagen" class="img-thumbnail mt-2" width="150" style="display:none;">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Estado</label>
+                                <select id="estado" class="form-select">
+                                    <option value="Activo">Activo</option>
+                                    <option value="No disponible">No disponible</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <button type="button" id="btnCancelarEdicion" class="btn btn-secondary me-2" style="display:none;">Cancelar</button>
+                            <button type="submit" id="btnSubmit" class="btn btn-success">Registrar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="panel-listado">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-collection me-2"></i>Listado Avanzado</h5>
+                </div>
+                <div class="card-body">
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label>Filtrar por Local</label>
+                            <select id="filtroLocalListado" class="form-select"></select>
+                        </div>
+                        <div class="col-md-4">
+                            <label>Filtrar por Categoría</label>
+                            <select id="filtroCategoriaListado" class="form-select"></select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button class="btn btn-dark w-100" id="btnCambiarVista">
+                                <i class="bi bi-grid-3x3-gap"></i> Vista Tarjetas
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card card-body bg-light mb-3 border-0 shadow-sm">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                                    <input type="text" id="inputBuscadorGlobal" class="form-control border-start-0" placeholder="Buscar comida...">
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-outline-secondary btn-exportar" data-type="copy" title="Copiar"><i class="bi bi-clipboard"></i></button>
+                                    <button type="button" class="btn btn-outline-success btn-exportar" data-type="excel" title="Excel"><i class="bi bi-file-earmark-excel"></i></button>
+                                    <button type="button" class="btn btn-outline-danger btn-exportar" data-type="pdf" title="PDF"><i class="bi bi-file-earmark-pdf"></i></button>
+                                    <button type="button" class="btn btn-outline-dark btn-exportar" data-type="print" title="Imprimir"><i class="bi bi-printer"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="contenedorTablaListado" class="table-responsive">
+                        <table id="tablaListado" class="table table-bordered table-striped align-middle w-100">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Imagen</th>
+                                    <th>Nombre</th>
+                                    <th>Categoría</th>
+                                    <th>Local</th>
+                                    <th>Precio</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyListado"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="contenedorCardsListado" class="row g-3" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalVistaPrevia" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg"> 
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-eye"></i> Detalle del Producto</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-5 text-center">
+                        <img id="verImagen" src="" class="img-fluid rounded shadow-sm" style="max-height: 300px; object-fit: cover;">
+                        <div class="mt-3"><span id="verEstado" class="badge fs-6"></span></div>
+                    </div>
+                    <div class="col-md-7">
+                        <h3 id="verNombre" class="fw-bold text-dark"></h3>
+                        <h4 class="text-primary mb-3" id="verPrecio"></h4>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>Categoría:</strong> <span id="verCategoria"></span></li>
+                            <li class="list-group-item"><strong>Local:</strong> <span id="verLocal"></span></li>
+                            <li class="list-group-item"><strong>Descripción:</strong> <p id="verDescripcion" class="text-muted mt-2 small"></p></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" id="btnEditarDesdeModal" class="btn btn-warning"><i class="bi bi-pencil-square"></i> Editar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalReceta" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title"><i class="bi bi-list-check"></i> Configurar Receta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex align-items-center mb-3">
+                    <img id="recetaImagen" src="" width="60" class="rounded me-3">
+                    <div>
+                        <h5 id="recetaNombreComida" class="mb-0 fw-bold"></h5>
+                        <small class="text-muted">Define qué ingredientes consume este plato</small>
+                    </div>
+                </div>
+                <div class="card card-body bg-light border-0 mb-3">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <label class="small fw-bold">Ingrediente</label>
+                            <select id="selectIngrediente" class="form-select"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="small fw-bold">Cantidad</label>
+                            <input type="number" id="inputCantidadIngrediente" class="form-control" placeholder="Ej: 150" min="0" step="0.01">
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button" class="btn btn-dark w-100" onclick="agregarIngredienteALista()">
+                                <i class="bi bi-plus-lg"></i> Agregar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr><th>Ingrediente</th><th width="150">Cantidad</th><th width="50">Acción</th></tr>
+                        </thead>
+                        <tbody id="tbodyReceta"></tbody>
+                    </table>
+                </div>
+                <div id="mensajeSinIngredientes" class="text-center text-muted py-3">
+                    <i class="bi bi-basket"></i> No hay ingredientes asignados aún.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-success" onclick="guardarReceta()">
+                    <i class="bi bi-save"></i> Guardar Receta
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+
+<script src="functions/registro_comida.js"></script>
+
+<script>
+    const usuarioSesion = JSON.parse(sessionStorage.getItem("usuarioSesion"));
+    if (!usuarioSesion || usuarioSesion.rol !== 'admin') {
+        alert("Acceso restringido. Redirigiendo...");
+        window.location.href = "login.html";
+    }
+</script>
+</body>
+</html>

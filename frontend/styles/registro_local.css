@@ -1,0 +1,138 @@
+/* === Fondo general === */
+body {
+  background: linear-gradient(135deg, #ff9800, #ffc107);
+  background-attachment: fixed;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  margin: 0;
+  padding: 2rem;
+}
+
+/* === Contenedor del formulario === */
+.form-container {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 2.3rem 3rem 1.6rem; /* 🔹 menos padding inferior */
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  max-width: 700px;
+  transition: all 0.3s ease-in-out;
+}
+
+.form-container:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+/* === Título === */
+h2 {
+  font-weight: 700;
+  color: #ff9800;
+  text-align: center;
+  margin-bottom: 1.6rem; /* 🔹 menos separación */
+  font-size: 2rem;
+}
+
+h2::after {
+  content: "";
+  display: block;
+  width: 70px;
+  height: 4px;
+  background: linear-gradient(90deg, #ff9800, #ffc107);
+  margin: 10px auto 0 auto;
+  border-radius: 2px;
+}
+
+/* === Campos === */
+label {
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 0.4rem;
+}
+
+input.form-control {
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+input.form-control:focus {
+  border-color: #ff9800;
+  box-shadow: 0 0 0 0.15rem rgba(255, 152, 0, 0.3);
+  outline: none;
+}
+
+/* === Botón principal === */
+button.btn-primary {
+  width: 100%;
+  margin-top: 1.1rem; /* 🔹 menos separación con el enlace */
+  padding: 0.9rem;
+  font-weight: 600;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  background: linear-gradient(90deg, #ff9800, #ffc107);
+  border: none;
+  color: #fff;
+  transition: all 0.3s ease;
+}
+
+button.btn-primary:hover {
+  background: linear-gradient(90deg, #fb8c00, #ffb300);
+  box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
+  transform: scale(1.02);
+}
+
+/* === Enlace “Volver al panel” === */
+.text-center.mt-3 {
+  margin-top: 0.6rem !important; /* 🔹 menos separación arriba */
+}
+
+a.text-secondary {
+  display: inline-block;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: #6c757d !important;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+a.text-secondary:hover {
+  color: #ff9800 !important;
+  transform: translateY(-1px);
+  text-decoration: underline;
+}
+
+/* === Responsividad === */
+@media (max-width: 768px) {
+  .form-container {
+    max-width: 95%;
+    padding: 2rem 1.8rem 1.2rem; /* 🔹 menos padding inferior */
+  }
+
+  h2 {
+    font-size: 1.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 1rem;
+  }
+
+  .form-container {
+    padding: 1.8rem 1.3rem 1rem; /* 🔹 menos padding inferior */
+    border-radius: 15px;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  button.btn-primary {
+    font-size: 0.95rem;
+  }
+}

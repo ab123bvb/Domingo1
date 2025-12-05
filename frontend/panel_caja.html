@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punto de Venta (POS)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { height: 100vh; overflow: hidden; }
+        .col-productos { height: 100vh; overflow-y: auto; background: #f8f9fa; }
+        .col-resumen { height: 100vh; overflow-y: auto; border-left: 1px solid #dee2e6; display: flex; flex-direction: column; }
+        .btn-producto { text-align: left; white-space: normal; transition: transform 0.1s; }
+        .btn-producto:active { transform: scale(0.98); }
+        .lista-carrito { flex-grow: 1; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <div class="col-md-8 col-productos p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a href="panel_administracion.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Salir</a>
+                <h4 class="m-0"><i class="bi bi-grid-3x3-gap-fill"></i> Catálogo</h4>
+                <div class="input-group w-50">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="busquedaProd" class="form-control" placeholder="Buscar producto...">
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mb-3 overflow-auto pb-2" id="contenedorCategorias">
+                <button class="btn btn-dark btn-sm active" onclick="filtrarCaja('todas')">Todas</button>
+            </div>
+
+            <div class="row g-2" id="gridProductos">
+                </div>
+        </div>
+
+        <div class="col-md-4 col-resumen p-0">
+            <div class="p-3 bg-primary text-white">
+                <h5 class="m-0"><i class="bi bi-cart4"></i> Nueva Venta</h5>
+            </div>
+            
+            <div class="p-3">
+                <div class="mb-2">
+                    <input type="text" id="clienteCaja" class="form-control border-primary" placeholder="Nombre Cliente (Obligatorio)" required>
+                </div>
+                
+                <div class="btn-group w-100 mb-3">
+                    <input type="radio" class="btn-check" name="tipoCaja" id="optLocal" value="Local" checked>
+                    <label class="btn btn-outline-primary" for="optLocal"><i class="bi bi-shop"></i> Servir</label>
+
+                    <input type="radio" class="btn-check" name="tipoCaja" id="optLlevar" value="Para llevar">
+                    <label class="btn btn-outline-primary" for="optLlevar"><i class="bi bi-bag"></i> Llevar</label>
+                </div>
+            </div>
+
+            <div class="lista-carrito px-3">
+                <table class="table table-sm align-middle">
+                    <tbody id="tablaCarritoCaja">
+                        </tbody>
+                </table>
+            </div>
+
+            <div class="p-3 bg-light border-top mt-auto">
+                <div class="d-flex justify-content-between h4">
+                    <span>Total:</span>
+                    <span class="fw-bold" id="totalCaja">$0</span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="small fw-bold">Método de Pago</label>
+                    <select id="metodoPagoCaja" class="form-select" onchange="toggleMontoEfectivo()">
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Debito/Credito">Tarjeta (Débito/Crédito)</option>
+                    </select>
+                </div>
+
+                <div id="divEfectivo" class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input type="number" id="montoRecibido" class="form-control" 
+                               placeholder="Recibido" 
+                               onkeyup="calcularVuelto()" 
+                               onkeydown="return event.key !== '.' && event.key !== ','">
+                    </div>
+                    <div class="text-end mt-1 text-success fw-bold" id="txtVuelto">Vuelto: $0</div>
+                </div>
+
+                <button class="btn btn-success w-100 btn-lg" onclick="finalizarVentaCaja()">
+                    <i class="bi bi-check-lg"></i> CONFIRMAR PAGO
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/socket.io/socket.io.js"></script> 
+<script src="functions/panel_caja.js"></script>
+
+</body>
+</html>

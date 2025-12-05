@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Panel de Administración</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="styles/panel_administracion.css">
+  <link rel="icon" href="data:,">
+  <style>
+    .fila-actualizada { animation: highlight 2s; }
+    @keyframes highlight { from { background-color: #fff3cd; } to { background-color: transparent; } }
+  </style>
+</head>
+
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold"><i class="bi bi-shield-lock"></i> El Bajón - Admin</a>
+      <div><button id="btnLogout" class="btn btn-danger btn-sm d-none">Cerrar Sesión</button></div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Panel de Control</h2>
+      <p id="saludoAdmin" class="text-muted">Cargando sistema...</p>
+    </div>
+    <div class="card shadow-sm p-4 mb-5">
+    <h5 class="mb-3 text-secondary"><i class="bi bi-grid"></i> Gestión General</h5>
+    
+    <div class="d-flex flex-wrap gap-3 justify-content-center">
+        
+        <div class="btn-group">
+            <a href="registro_comida.html" class="btn btn-primary"><i class="bi bi-egg-fried"></i> Comidas</a>
+            <a href="registro_refresco.html" class="btn btn-outline-primary"><i class="bi bi-cup-straw"></i> Refrescos</a>
+            <a href="registro_aderezos.html" class="btn btn-outline-primary"><i class="bi bi-droplet"></i> Aderezos</a>
+            <a href="registro_promociones.html" class="btn btn-outline-primary"><i class="bi bi-stars"></i> Promociones</a>
+        </div>
+        
+        <a href="panel_ingredientes.html" class="btn btn-outline-secondary">Ingredientes</a>
+        <a href="panel_mesas.html" class="btn btn-outline-secondary">Mesas</a>
+        <a href="registro_local.html" class="btn btn-outline-secondary">Local</a>
+
+        <a href="registro_admin.html" class="btn btn-outline-secondary">Admin</a>
+        <a href="registro_delivery.html" class="btn btn-outline-secondary">Delivery</a>
+        
+        <a href="historial_actividad.html" class="btn btn-outline-dark"><i class="bi bi-journal-text"></i> Historial</a>
+        <a href="historial_ventas.html" class="btn btn-outline-success"><i class="bi bi-cash-coin"></i> Ventas</a>
+        <a href="gestion_reservas.html" class="btn btn-outline-primary"><i class="bi bi-calendar-week"></i> Reservas</a>
+        <a href="cierre_caja.html" class="btn btn-dark"><i class="bi bi-safe"></i> Caja</a>
+        <a href="panel_caja.html" class="btn btn-success"><i class="bi bi-cash-register"></i> POS</a>
+        <a href="panel_estadisticas.html" class="btn btn-info text-white"><i class="bi bi-graph-up-arrow"></i> Estadísticas</a>
+
+    </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary"><i class="bi bi-bell-fill"></i> Pedidos Entrantes</h3>
+        <span class="badge bg-success" id="statusConexion"><i class="bi bi-wifi"></i> En vivo</span>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#ID</th>
+                            <th>Hora</th>
+                            <th>Cliente</th>
+                            <th>Tipo</th>
+                            <th>Total</th>
+                            <th>Pago</th>
+                            <th>Estado Actual</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPedidos"></tbody>
+                </table>
+            </div>
+            <div id="mensajeVacio" class="text-center p-4 text-muted" style="display:none;">
+                <i class="bi bi-inbox display-4"></i>
+                <p class="mt-2">No hay pedidos recientes.</p>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3 mt-5">
+    <h3 class="fw-bold text-info"><i class="bi bi-calendar-check"></i> Pedidos Programados (Reservas)</h3>
+</div>
+
+<div class="card shadow border-0 mb-5">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-center">
+                <thead class="table-info"> <tr>
+                        <th>#ID</th>
+                        <th>Fecha/Hora Reserva</th>
+                        <th>Cliente</th>
+                        <th>Tipo</th>
+                        <th>Pago</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyReservas"></tbody>
+            </table>
+        </div>
+        <div id="mensajeVacioReservas" class="text-center p-4 text-muted">
+            <i class="bi bi-calendar-x display-4"></i>
+            <p class="mt-2">No hay reservas futuras.</p>
+        </div>
+    </div>
+</div>
+
+  <div class="modal fade" id="modalAsignarDelivery" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-bicycle"></i> Asignar Repartidor</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Selecciona un repartidor para el <strong>Pedido #<span id="lblIdPedido"></span></strong>:</p>
+                <select id="selectDelivery" class="form-select mb-3"><option value="">Cargando...</option></select>
+                <div id="alertSinDelivery" class="alert alert-warning small" style="display:none;">
+                    <i class="bi bi-exclamation-triangle"></i> No hay repartidores disponibles.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="confirmarAsignacion()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <footer class="bg-dark text-white text-center py-3 mt-5"><p class="mb-0 small">© 2025 Panel de Administración</p></footer>
+  <audio id="audioNotificacion" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/socket.io/socket.io.js"></script>
+
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+    // SESIÓN
+    const usuarioSesion = JSON.parse(sessionStorage.getItem("usuarioSesion"));
+    if (!usuarioSesion || usuarioSesion.rol !== "admin") {
+      window.location.href = "login.html"; return;
+    }
+    document.getElementById("saludoAdmin").textContent = `Bienvenido, ${usuarioSesion.nombre} ${usuarioSesion.apellido || ''}`;
+    document.getElementById("btnLogout").classList.remove("d-none");
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      sessionStorage.removeItem("usuarioSesion"); window.location.href = "login.html";
+    });
+
+    // INICIALIZAR (Cargar ambas tablas y conectar)
+    cargarPedidos();
+    cargarReservas();
+    conectarSocket();
+  });
+
+  // --- CARGAR PEDIDOS (EN CURSO) ---
+  async function cargarPedidos() {
+      try {
+          const res = await fetch('/api/pedidos/listar');
+          const data = await res.json();
+          const tbody = document.getElementById("tbodyPedidos");
+          tbody.innerHTML = "";
+
+          if(data.pedidos.length === 0) {
+              document.getElementById("mensajeVacio").style.display = "block";
+          } else {
+              document.getElementById("mensajeVacio").style.display = "none";
+              data.pedidos.forEach(p => agregarFilaPedido(p));
+          }
+      } catch (error) { console.error(error); }
+  }
+
+ // --- CARGAR RESERVAS ---
+  async function cargarReservas() {
+      try {
+          const res = await fetch('/api/pedidos/reservas');
+          const data = await res.json();
+          const tbody = document.getElementById("tbodyReservas");
+          tbody.innerHTML = "";
+
+          if(data.pedidos.length > 0) {
+              document.getElementById("mensajeVacioReservas").style.display = "none";
+              
+              data.pedidos.forEach(p => {
+                  if(!p.fecha_programada) return;
+
+                  const fechaReserva = new Date(p.fecha_programada);
+                  const hoy = new Date();
+                  const esHoy = fechaReserva.setHours(0,0,0,0) === hoy.setHours(0,0,0,0);
+                  
+                  let botonesHTML = "";
+                  if (esHoy) {
+                      botonesHTML = generarBotones(p.id_pedido, p.estado, p.tipo_pedido, p.id_delivery);
+                  } else {
+                      const fechaTxt = new Date(p.fecha_programada).toLocaleDateString('es-CL');
+                      botonesHTML = `<span class="badge bg-secondary"><i class="bi bi-lock"></i> Habilitado el ${fechaTxt}</span>`;
+                  }
+
+                  const fechaFmt = new Date(p.fecha_programada).toLocaleString('es-CL');
+                  
+                  // Renderizar fila (CON COLUMNA PAGO)
+                  tbody.innerHTML += `
+                      <tr>
+                          <td>#${p.id_pedido}</td>
+                          <td class="fw-bold text-primary">${fechaFmt}</td>
+                          <td>${p.nombre_cliente}</td>
+                          <td>${p.tipo_pedido}</td>
+                          
+                          <td>
+                              <small class="d-block">${p.metodo_pago}</small>
+                              <span class="badge bg-${p.estado_de_pago === 'Pagado' ? 'success' : 'secondary'}">
+                                  ${p.estado_de_pago}
+                              </span>
+                          </td>
+
+                          <td>${generarBadgeEstado(p.estado)}</td>
+                          <td>${botonesHTML}</td>
+                      </tr>
+                  `;
+              });
+          } else {
+              document.getElementById("mensajeVacioReservas").style.display = "block";
+          }
+      } catch(e) { console.error(e); }
+  }
+
+  // --- SOCKET ---
+function conectarSocket() {
+      const socket = io();
+
+      // NUEVO PEDIDO DE COMIDA
+      socket.on('nuevo_pedido', (pedido) => {
+          document.getElementById("audioNotificacion").play().catch(() => {});
+          Swal.mixin({toast: true, position: 'top-end', showConfirmButton: false, timer: 5000})
+              .fire({ icon: 'info', title: '¡Nuevo Pedido Recibido!' });
+          
+          // Recargamos ambas tablas por seguridad
+          cargarPedidos();
+          cargarReservas();
+      });
+
+      // CAMBIO DE ESTADO
+      socket.on('actualizacion_pedido', (data) => {
+          // SIMPLIFICACIÓN:
+          // En lugar de intentar buscar la fila y editarla (que falla si no tiene ID),
+          // simplemente recargamos las tablas. Esto actualiza botones, colores y mueve
+          // el pedido de tabla si es necesario, todo automático.
+          cargarPedidos();
+          cargarReservas();
+      });
+
+      // PEDIDO CANCELADO
+      socket.on('pedido_cancelado', (data) => {
+          Swal.mixin({toast: true, position: 'top-end', showConfirmButton: false, timer: 4000})
+              .fire({ icon: 'warning', title: `Pedido #${data.id} cancelado.` });
+          
+          cargarPedidos();
+          cargarReservas();
+      });
+
+      // NUEVA RESERVA DE MESA (Solo alerta, porque se gestionan en otro HTML)
+      socket.on('nueva_reserva', (data) => {
+          document.getElementById("audioNotificacion").play().catch(() => {});
+          Swal.fire({
+              toast: true, position: 'top-end', icon: 'success',
+              title: 'Nueva Reserva de Mesa',
+              text: `${data.cliente} - ${data.hora}`,
+              showConfirmButton: true, confirmButtonText: 'Ver Agenda'
+          }).then((result) => {
+              if (result.isConfirmed) window.location.href = "gestion_reservas.html";
+          });
+      });
+
+      // ALERTA STOCK
+      socket.on('alerta_stock', (data) => {
+          document.getElementById("audioNotificacion").play().catch(() => {});
+          Swal.fire({
+              toast: true, position: 'bottom-end', icon: 'warning',
+              title: 'Stock Crítico',
+              text: `Quedan ${data.stock} ${data.unidad} de ${data.producto}.`,
+              showConfirmButton: true, confirmButtonText: 'Ir a Inventario'
+          }).then((result) => {
+              if (result.isConfirmed) window.location.href = "panel_ingredientes.html";
+          });
+      });
+  }
+
+  // --- DIBUJAR FILA (TABLA SUPERIOR) ---
+  function agregarFilaPedido(p, esNuevo = false) {
+      const tbody = document.getElementById("tbodyPedidos");
+      const tr = document.createElement("tr");
+      
+      const id = p.id || p.id_pedido;
+      const tipo = p.tipo || p.tipo_pedido;
+      const idDelivery = p.id_delivery; 
+
+      tr.setAttribute("id", `fila-pedido-${id}`);
+      tr.setAttribute("data-tipo", tipo);
+      tr.setAttribute("data-delivery", idDelivery || "");
+
+      if(esNuevo) tr.classList.add("table-warning", "fw-bold");
+
+      let horaFmt = "Reciente";
+      if (p.fecha) horaFmt = new Date(p.fecha).toLocaleTimeString('es-CL', {hour: '2-digit', minute:'2-digit'});
+      else if (esNuevo) horaFmt = new Date().toLocaleTimeString('es-CL', {hour: '2-digit', minute:'2-digit'});
+
+      const cliente = p.cliente || p.nombre_cliente;
+      const totalFmt = new Intl.NumberFormat('es-CL', {style: 'currency', currency: 'CLP'}).format(p.total);
+      const pago = p.estado_pago || p.estado_de_pago;
+      const metodo = p.metodo_pago;
+      const estado = p.estado;
+
+      tr.innerHTML = `
+          <td>#${id}</td>
+          <td class="text-secondary fw-bold">${horaFmt}</td>
+          <td>${cliente}</td>
+          <td><span class="badge border text-dark">${tipo}</span></td>
+          <td class="fw-bold text-primary">${totalFmt}</td>
+          <td>
+              <small class="d-block">${metodo}</small>
+              <span class="badge bg-${pago === 'Pagado' ? 'success' : 'secondary'}">${pago}</span>
+          </td>
+          <td>${generarBadgeEstado(estado)}</td>
+          <td>${generarBotones(id, estado, tipo, idDelivery)}</td>
+      `;
+      tbody.prepend(tr);
+  }
+
+  // --- ACTUALIZAR FILA ---
+function actualizarFilaPedido(id, nuevoEstado) {
+      const fila = document.getElementById(`fila-pedido-${id}`);
+      // Si la fila no existe (ej: está en la tabla de reservas), no hacemos nada visual aquí
+      if (!fila) return; 
+      
+      const tipo = fila.getAttribute("data-tipo"); 
+      const idDelivery = fila.getAttribute("data-delivery"); 
+
+      fila.cells[6].innerHTML = generarBadgeEstado(nuevoEstado);
+      fila.cells[7].innerHTML = generarBotones(id, nuevoEstado, tipo, idDelivery);
+
+      fila.classList.add("fila-actualizada");
+      setTimeout(() => fila.classList.remove("fila-actualizada", "table-warning", "fw-bold"), 2000);
+  }
+  // --- HELPERS ---
+  function generarBadgeEstado(estado) {
+      let color = "secondary";
+      if(estado === 'Recibido' || estado === 'Pendiente') color = "info text-dark";
+      if(estado === 'En cocina') color = "warning text-dark";
+      if(estado === 'Listo') color = "success";
+      if(estado === 'En camino') color = "primary";
+      if(estado === 'Entregado') color = "dark";
+      if(estado === 'Cancelado') color = "danger";
+      return `<span class="badge bg-${color}">${estado}</span>`;
+  }
+
+ function generarBotones(id, estado, tipo, idDeliveryAsignado) {
+      let btns = '';
+      
+      if(estado === 'Cancelado' || estado === 'Entregado') {
+          btns = '<small class="text-muted">-</small>'; // No hay acciones dinámicas
+      }
+      
+      else if(estado === 'Pendiente') {
+          btns = `<span class="badge bg-warning text-dark border border-dark">
+                    <i class="bi bi-hourglass-split"></i> Esperando cliente...
+                  </span>`;
+      } else if(estado === 'Recibido') {
+          btns = `<button class="btn btn-sm btn-primary" onclick="cambiarEstado(${id}, 'En cocina')">
+                    <i class="bi bi-fire"></i> Cocinar
+                  </button>`;
+      } else if(estado === 'En cocina') {
+          btns = `<button class="btn btn-sm btn-success" onclick="cambiarEstado(${id}, 'Listo')">
+                    <i class="bi bi-check-circle"></i> Listo
+                  </button>`;
+      } else if(estado === 'Listo') {
+          if (tipo === 'Domicilio') {
+              if (idDeliveryAsignado) {
+                  btns = `<span class="badge bg-warning text-dark"><i class="bi bi-clock"></i> Esperando retiro</span>`;
+              } else {
+                  btns = `<button class="btn btn-sm btn-warning text-dark" onclick="abrirModalAsignar(${id})"><i class="bi bi-bicycle"></i> Asignar</button>`;
+              }
+          } else {
+              btns = `
+                  <div class="d-flex flex-column align-items-center">
+                      <span class="badge bg-info text-dark mb-1">Listo para retiro</span>
+                      <button class="btn btn-sm btn-secondary" onclick="cambiarEstado(${id}, 'Entregado')"><i class="bi bi-box-seam"></i> Entregar</button>
+                  </div>`;
+         }
+        } else if(estado === 'En camino') {
+         btns = `<span class="badge bg-primary">En reparto...</span>`;
+     }
+    
+      // Retornar el botón fijo (Detalle) MÁS las acciones dinámicas
+     return `
+          <button class="btn btn-sm btn-info text-white mb-1 w-100" 
+              onclick="verDetalleComanda(${id})">
+              <i class="bi bi-receipt"></i> Detalle Comanda
+          </button>
+          ${btns}
+      `;
+ }
+  // --- ACCIONES ---
+  window.cambiarEstado = async (id, nuevoEstado) => {
+      try {
+          const fila = document.getElementById(`fila-pedido-${id}`);
+          if(fila) fila.style.opacity = "0.5";
+
+          const res = await fetch('/api/pedidos/estado', {
+              method: 'PUT',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({ id_pedido: id, nuevo_estado: nuevoEstado })
+          });
+          const data = await res.json();
+
+          if(data.success) {
+              if (nuevoEstado === 'Entregado') cargarPedidos(); 
+              else actualizarFilaPedido(id, nuevoEstado);
+              cargarReservas();
+              
+              Swal.mixin({toast: true, position: 'top-end', showConfirmButton: false, timer: 2000})
+                  .fire({ icon: 'success', title: 'Estado actualizado' });
+          } else {
+             if(fila) fila.style.opacity = "1";
+          }
+      } catch(e) { console.error(e); }
+  };
+
+  // --- ASIGNACIÓN ---
+  let idPedidoAsignar = null;
+
+  window.abrirModalAsignar = async (id) => {
+      idPedidoAsignar = id;
+      const select = document.getElementById("selectDelivery");
+      document.getElementById("lblIdPedido").textContent = id;
+      select.innerHTML = '<option>Cargando...</option>';
+      select.disabled = true;
+
+      const modal = new bootstrap.Modal(document.getElementById('modalAsignarDelivery'));
+      modal.show();
+
+      try {
+          const res = await fetch('/api/delivery/disponibles');
+          const data = await res.json();
+          select.innerHTML = '';
+          
+          if(data.deliverys.length === 0) {
+              document.getElementById("alertSinDelivery").style.display = "block";
+              select.disabled = true;
+          } else {
+              document.getElementById("alertSinDelivery").style.display = "none";
+              select.disabled = false;
+              data.deliverys.forEach(d => {
+                  select.innerHTML += `<option value="${d.id_delivery}">${d.nombre} ${d.apellido}</option>`;
+              });
+          }
+      } catch(e) { console.error(e); }
+  };
+
+  window.confirmarAsignacion = async () => {
+      const idDelivery = document.getElementById("selectDelivery").value;
+      if(!idDelivery) return Swal.fire("Error", "Selecciona un repartidor", "warning");
+
+      try {
+          const res = await fetch('/api/pedidos/asignar', {
+              method: 'PUT',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({ id_pedido: idPedidoAsignar, id_delivery: idDelivery })
+          });
+          const data = await res.json();
+          
+          if(data.success) {
+              bootstrap.Modal.getInstance(document.getElementById('modalAsignarDelivery')).hide();
+              Swal.fire("Asignado", "Pedido esperando retiro.", "success");
+              cargarPedidos(); 
+              cargarReservas();
+          }
+      } catch(e) { console.error(e); }
+  };
+  </script>
+</body>
+</html>

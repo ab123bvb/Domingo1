@@ -1,0 +1,159 @@
+/* === ESTRUCTURA GENERAL === */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  color: #212529;
+}
+
+/* Layout base */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* === NAVBAR AJUSTADA === */
+.navbar {
+  background-color: #0d6efd !important;
+  height: 55px; /* 🔹 un poco más alta para equilibrio */
+  padding: 0.4rem 0 !important; /* 🔹 leve respiro interno */
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.navbar .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 1.5rem !important;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: #fff !important;
+  margin: 0;
+}
+
+#btnLogout {
+  font-size: 0.9rem;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  line-height: 1.1;
+  margin: 0;
+}
+
+/* === CONTENIDO PRINCIPAL === */
+.container {
+  flex: 1;
+  margin-top: 4rem; /* 🔹 más espacio debajo del navbar */
+  margin-bottom: 3rem;
+  text-align: center;
+}
+
+/* === ENCABEZADOS === */
+h1 {
+  font-weight: 700;
+  color: #0d6efd;
+  margin-bottom: 1.5rem; /* 🔹 más espacio debajo del título */
+}
+
+#saludoAdmin {
+  font-size: 1.05rem;
+  color: #6c757d;
+  margin-bottom: 2.5rem; /* 🔹 más espacio con la tarjeta */
+}
+
+h4 {
+  font-weight: 600;
+  color: #343a40;
+  margin-bottom: 1.2rem;
+}
+
+/* === TARJETA DE ACCIONES === */
+.card {
+  border-radius: 15px;
+  background-color: #ffffff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  padding: 2.5rem;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+/* === BOTONES === */
+.btn {
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.75rem 1.3rem;
+  transition: all 0.25s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+}
+
+/* === FOOTER === */
+footer {
+  background-color: #212529;
+  color: #f8f9fa;
+  text-align: center;
+  padding: 0.7rem 0;
+  margin-top: auto;
+  font-size: 0.9rem;
+  opacity: 0.95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* === RESPONSIVIDAD === */
+@media (max-width: 768px) {
+  .navbar {
+    height: 50px;
+  }
+
+  .container {
+    margin-top: 3rem;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .card {
+    padding: 1.5rem;
+  }
+
+  .btn {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    height: 45px;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  .card {
+    padding: 1.2rem;
+  }
+
+  footer {
+    font-size: 0.8rem;
+  }
+}

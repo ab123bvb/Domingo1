@@ -1,0 +1,40 @@
+/* Estilos para las categorías deslizables */
+    .categoria-scroll {
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 10px;
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+    }
+    .categoria-scroll::-webkit-scrollbar {
+        display: none;
+    }
+    .cat-btn {
+        border-radius: 50px;
+        padding: 8px 20px;
+        margin-right: 10px;
+        border: 1px solid #dee2e6;
+        background: white;
+        transition: all 0.2s;
+    }
+    .cat-btn:hover, .cat-btn.active {
+        background-color: #0d6efd; /* Color primary de bootstrap */
+        color: white;
+        border-color: #0d6efd;
+    }
+    
+    /* Estilos Tarjetas */
+    .card-product {
+        transition: transform 0.2s;
+        cursor: pointer;
+    }
+    .card-product:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .img-producto {
+        height: 200px;
+        object-fit: cover;
+        border-top-left-radius: var(--bs-card-border-radius);
+        border-top-right-radius: var(--bs-card-border-radius);
+    }
